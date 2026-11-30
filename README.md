@@ -94,16 +94,19 @@ proyecto2025-barella-jalil/
     ├── package-lock.json
     ├── vite.config.js
     ├── eslint.config.js
+    ├── db.json               # Datos de json-server (consultas del formulario)
     ├── public/
     │   ├── imagenes/         # Assets públicos (compartidos con la 1ª entrega)
     │   └── videos/
     └── src/
         ├── main.jsx
         ├── App.jsx
+        ├── api/
+        │   └── consultas.js  # POST de consultas a json-server
         ├── assets/
-        │   └── iconos/       # Íconos PNG / SVG
-        ├── components/       # Componentes reutilizables
-        ├── pages/            # Vistas (Home, Servicios, Proyectos, etc.)
+        │   └── iconos/       # Íconos PNG de los servicios
+        ├── components/       # Navbar, Footer y RootLayout
+        ├── pages/            # Vistas (Home, Servicios, ServicioDetalle, Proyectos, etc.)
         └── styles/           # SCSS (_variables, _layout, _components, etc.)
 ```
 
@@ -122,6 +125,13 @@ npm install
 npm run dev
 ```
 
+Para que el formulario de asesoramiento pueda enviar consultas, levantar también el mock API en otra terminal:
+
+```bash
+cd frontend
+npm run server   # json-server en http://localhost:3001
+```
+
 ---
 
 ## Ruteo y Componentes (2ª entrega)
@@ -131,27 +141,40 @@ npm run dev
 * `/` → Home
 * `/quienes` → Quiénes Somos
 * `/servicios` → Servicios
-* `/servicios/instalacion`
-* `/servicios/asesoramiento`
-* `/servicios/importacion`
-* `/proyectos`
-* `/asesoramiento`
+* `/servicios/instalacion` → ServicioDetalle (`tipo="instalacion"`)
+* `/servicios/importacion` → ServicioDetalle (`tipo="importacion"`)
+* `/proyectos` → Proyectos
+* `/asesoramiento` → Formulario de asesoramiento
+* Cualquier otra ruta → Home
+
+### Componentes
+
+* `RootLayout`: header, contenido (`Outlet`) y footer compartidos por todas las rutas
+* `Navbar`: navegación con `NavLink` (marca el link activo)
+* `Footer`: pie con redes sociales
+* `ServicioDetalle`: una sola página para los detalles de Importación e Instalación, que recibe el `tipo` por props
+
+### Render dinámico
+
+* Las fotos de **Proyectos**, las tarjetas de **Servicios** y los campos del **formulario** se definen en arrays y se renderizan con `.map()`
 
 ### Hooks utilizados
 
-* `useState`
-* `useEffect`
-* `useNavigate`
+* `useState`: estado del formulario, errores, campos tocados y mensaje de envío
+* `useEffect`: precarga de email y teléfono guardados en `localStorage`
 
 ---
 
 ## Validaciones y Accesibilidad
 
-* Validación en tiempo real en formularios
+* Validación en tiempo real en formularios (al salir de cada campo y mientras se corrige)
+* Un único `onChange` y `onBlur` para todos los campos, incluidos los checkboxes
+* Tras un envío exitoso se guardan email y teléfono en `localStorage` para precargarlos
 * Uso de `label` asociado a cada input
 * Mensajes de error accesibles
 * Imágenes con `alt` descriptivo
 * Semántica HTML correcta (`header`, `nav`, `main`, `section`, `footer`)
+* Un solo `h1` por página
 
 ---
 
@@ -159,6 +182,8 @@ npm run dev
 
 * Sin estilos en línea
 * Sin imports innecesarios
+* Navegación interna siempre con `Link` / `NavLink` (sin recargar la página)
+* Rutas de imágenes absolutas (`/imagenes/...`) para que funcionen en rutas anidadas
 * SCSS modularizado (`_variables`, `_layout`, `_components`)
 * Código sin warnings críticos
 * Uso de JsDoc en funciones relevantes
