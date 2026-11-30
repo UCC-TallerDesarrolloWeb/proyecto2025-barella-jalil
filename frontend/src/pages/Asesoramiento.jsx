@@ -75,8 +75,7 @@ const Asesoramiento = () => {
   const [form, setForm] = useState(initial);
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
-  const [status, setStatus] = useState("");
-  const [statusType, setStatusType] = useState("");
+  const [status, setStatus] = useState(null); // { texto, tipo } o null
 
   useEffect(() => {
     const saved = localStorage.getItem("asesoramiento_prefill");
@@ -91,17 +90,23 @@ const Asesoramiento = () => {
           return nuevo;
         });
       } catch (e) {
-          console.error("Error al leer datos guardados", e);
+        console.error("Error al leer datos guardados", e);
       }
-
     }
   }, []);
 
-  const validateField = (name, value, all = {}) => {
+  /**
+   * Valida un campo y devuelve el mensaje de error ("" si está bien).
+   * @param {string} name - Nombre del campo.
+   * @param {string|string[]} value - Valor del campo.
+   * @returns {string}
+   */
+  const validateField = (name, value) => {
     const v = (value || "").toString().trim();
     switch (name) {
       case "nombre":
       case "apellido":
+      case "marca":
         if (!v) return "Requerido";
         if (!RE_SOLO_LETRAS.test(v)) return "Sólo letras y espacios";
         return "";
@@ -111,14 +116,8 @@ const Asesoramiento = () => {
         if (!RE_EMAIL.test(v)) return "Email inválido";
         return "";
 
-      case "telefono": {
+      case "telefono":
         if (v.length !== 10) return "Deben ser exactamente 10 dígitos";
-        return "";
-      }
-
-      case "marca":
-        if (!v) return "Requerido";
-        if (!RE_SOLO_LETRAS.test(v)) return "Sólo letras y espacios";
         return "";
 
       case "modelo":
@@ -127,7 +126,7 @@ const Asesoramiento = () => {
         return "";
 
       case "patente": {
-        const pat = v.replace(/\s+/g, "").toUpperCase();
+        const pat = v.replace(/\s+/g, "");
         if (!pat) return "Requerido";
         if (!RE_PATENTE.test(pat)) return "Formato: ABC123 o AA123BB";
         return "";
@@ -142,9 +141,7 @@ const Asesoramiento = () => {
         return "";
 
       case "mejoras":
-        if (!Array.isArray(all.mejoras) || all.mejoras.length === 0) {
-          return "Elegí al menos una opción";
-        }
+        if (!value || value.length === 0) return "Elegí al menos una opción";
         return "";
 
       default:
@@ -152,115 +149,54 @@ const Asesoramiento = () => {
     }
   };
 
-/**
- * Valida todo el formulario y devuelve un objeto de errores por campo.
- * Se usa tanto onBlur/onChange como en el submit.
- * @param {Object} d - Datos actuales del formulario.
- * @returns {Record<string,string>} Mapa campo->mensaje de error.
- */
+  /**
+   * Valida todo el formulario y devuelve un objeto de errores por campo.
+   * @param {Object} data - Datos actuales del formulario.
+   * @returns {Record<string,string>} Mapa campo->mensaje de error.
+   */
   const validateAll = (data) => {
     const e = {};
-    for (const k of Object.keys(initial)) {
-      const msg = validateField(k, data[k], data);
+    for (const k in initial) {
+      const msg = validateField(k, data[k]);
       if (msg) e[k] = msg;
     }
     return e;
   };
 
-  /* --- Handlers de cambio --- */
+  /* Recalcula el error de un solo campo */
+  const actualizarError = (name, value) => {
+    setErrors((er) => {
+      const nuevo = copiarObjeto(er);
+      nuevo[name] = validateField(name, value);
+      return nuevo;
+    });
+  };
+
+  /* --- Handlers --- */
+
+  /* Sirve para todos los campos, incluidos los checkboxes de mejoras */
   const onChange = (e) => {
     const name = e.target.name;
-    const value = e.target.value;
-
-    // Si el usuario vuelve a completar el formulario, ocultamos el cartel anterior
-    if (status) {
-      setStatus("");
-      setStatusType("");
-    }
+    let value = e.target.value;
 
     // Normalizaciones por campo
-    if (name === "telefono") {
-      const onlyDigits = value.replace(/\D/g, "").slice(0, 10);
-      setForm((f) => {
-        const nuevo = copiarObjeto(f);
-        nuevo.telefono = onlyDigits;
-        return nuevo;
-      });
-      if (touched.telefono) {
-        setErrors((er) => {
-          const nuevo = copiarObjeto(er);
-          nuevo.telefono = validateField("telefono", onlyDigits);
-          return nuevo;
-        });
-      }
-      return;
+    if (name === "telefono") value = value.replace(/\D/g, "").slice(0, 10);
+    if (name === "patente") value = value.toUpperCase();
+    if (name === "mejoras") {
+      value = e.target.checked
+        ? form.mejoras.concat(value)
+        : form.mejoras.filter((m) => m !== value);
     }
 
-    if (name === "patente") {
-      // Permití escribir libre pero validamos en vivo
-      const val = value.toUpperCase();
-      setForm((f) => {
-        const nuevo = copiarObjeto(f);
-        nuevo.patente = val;
-        return nuevo;
-      });
-      if (touched.patente) {
-        setErrors((er) => {
-          const nuevo = copiarObjeto(er);
-          nuevo.patente = validateField("patente", val);
-          return nuevo;
-        });
-      }
-      return;
-    }
+    // Si el usuario vuelve a completar el formulario, ocultamos el cartel anterior
+    setStatus(null);
 
     setForm((f) => {
       const nuevo = copiarObjeto(f);
       nuevo[name] = value;
       return nuevo;
     });
-    if (touched[name]) {
-      setErrors((er) => {
-        const nuevo = copiarObjeto(er);
-        const formActualizado = copiarObjeto(form);
-        formActualizado[name] = value;
-        nuevo[name] = validateField(name, value, formActualizado);
-        return nuevo;
-      });
-    }
-  };
-
-  const onChangeMejoras = (e) => {
-    const checked = e.target.checked;
-    const value = e.target.value;
-
-    if (status) {
-      setStatus("");
-      setStatusType("");
-    }
-
-    setForm((f) => {
-      const mejorasNuevas = f.mejoras.slice();
-      if (checked) {
-        mejorasNuevas.push(value);
-      } else {
-        const index = mejorasNuevas.indexOf(value);
-        if (index !== -1) mejorasNuevas.splice(index, 1);
-      }
-
-      const next = copiarObjeto(f);
-      next.mejoras = mejorasNuevas;
-
-      if (touched.mejoras) {
-        setErrors((er) => {
-          const nuevoEr = copiarObjeto(er);
-          nuevoEr.mejoras = validateField("mejoras", mejorasNuevas, next);
-          return nuevoEr;
-        });
-      }
-
-      return next;
-    });
+    if (touched[name]) actualizarError(name, value);
   };
 
   const onBlur = (e) => {
@@ -270,34 +206,17 @@ const Asesoramiento = () => {
       nuevo[name] = true;
       return nuevo;
     });
-    setErrors((er) => {
-      const nuevo = copiarObjeto(er);
-      nuevo[name] = validateField(name, form[name], form);
-      return nuevo;
-    });
-  };
-
-  const onBlurMejoras = () => {
-    setTouched((t) => {
-      const nuevo = copiarObjeto(t);
-      nuevo.mejoras = true;
-      return nuevo;
-    });
-    setErrors((er) => {
-      const nuevo = copiarObjeto(er);
-      nuevo.mejoras = validateField("mejoras", form.mejoras, form);
-      return nuevo;
-    });
+    actualizarError(name, form[name]);
   };
 
   const onSubmit = async (e) => {
     e.preventDefault();
-    setStatus("");
-    setStatusType("");
+    setStatus(null);
 
     // marcar todos como tocados y validar
-    const allTouched = Object.keys(initial).reduce((acc, k) => (acc[k] = true, acc), {});
-    setTouched(allTouched);
+    const todosTocados = {};
+    for (const k in initial) todosTocados[k] = true;
+    setTouched(todosTocados);
 
     const eObj = validateAll(form);
     setErrors(eObj);
@@ -307,20 +226,17 @@ const Asesoramiento = () => {
     if (!confirmado) return;
 
     try {
+      await crearConsulta(form);
       localStorage.setItem(
         "asesoramiento_prefill",
         JSON.stringify({ email: form.email, telefono: form.telefono })
       );
-
-      await crearConsulta(form);
-      setStatus("✅ Consulta enviada. ¡Te contactamos a la brevedad!");
-      setStatusType("success");
+      setStatus({ texto: "✅ Consulta enviada. ¡Te contactamos a la brevedad!", tipo: "success" });
       setForm(initial);
       setErrors({});
       setTouched({});
     } catch {
-      setStatus("❌ No se pudo enviar. Probá de nuevo.");
-      setStatusType("error");
+      setStatus({ texto: "❌ No se pudo enviar. Probá de nuevo.", tipo: "error" });
     }
   };
 
@@ -404,8 +320,8 @@ const Asesoramiento = () => {
                       <input
                         type="checkbox" name="mejoras" value={opcion[0]}
                         checked={form.mejoras.includes(opcion[0])}
-                        onChange={onChangeMejoras}
-                        onBlur={onBlurMejoras}
+                        onChange={onChange}
+                        onBlur={onBlur}
                       />{" "}
                       {opcion[1]}
                     </label>
@@ -429,8 +345,8 @@ const Asesoramiento = () => {
             <div className="form-actions">
               <button type="submit" className="btn-asesoramiento">Enviar formulario</button>
               {status && (
-                <p className={"form-status form-status--" + statusType} aria-live="polite">
-                  {status}
+                <p className={"form-status form-status--" + status.tipo} aria-live="polite">
+                  {status.texto}
                 </p>
               )}
             </div>

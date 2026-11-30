@@ -46,7 +46,7 @@ const QuienesSomos = () => {
 
           <figure>
             <img className="img-rounded"
-              src="imagenes/quienes/quienes-somos.png"
+              src="/imagenes/quienes/quienes-somos.png"
               alt="Equipo Procraft Parts en una instalación"
               loading="lazy"
             />

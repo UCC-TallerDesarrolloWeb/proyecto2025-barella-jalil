@@ -1,80 +1,17 @@
 {
   "consultas": [
     {
-      "id": "b6ae",
-      "nombre": "carola",
-      "apellido": "jalil",
-      "email": "carolajalil8@gmail.com",
-      "telefono": "3512531666",
-      "marca": "fiat",
-      "modelo": "cronos",
+      "id": "ej01",
+      "nombre": "Juan",
+      "apellido": "Pérez",
+      "email": "juan.perez@ejemplo.com",
+      "telefono": "3510000000",
+      "marca": "Fiat",
+      "modelo": "Cronos",
       "patente": "ABC123",
       "uso": "urbano",
-      "mejoras": [
-        "esteticas"
-      ],
-      "importacion": "Me gustaria que tenga asientos de cuero"
-    },
-    {
-      "id": "1a16",
-      "nombre": "carola",
-      "apellido": "jalil",
-      "email": "carolajalil8@gmail.com",
-      "telefono": "3512531666",
-      "marca": "fiat",
-      "modelo": "cronos",
-      "patente": "ABC123",
-      "uso": "urbano",
-      "mejoras": [
-        "audio"
-      ],
-      "importacion": "mejorar el parlante"
-    },
-    {
-      "id": "25f9",
-      "nombre": "carola",
-      "apellido": "jalil",
-      "email": "carolajalil8@gmail.com",
-      "telefono": "3512531666",
-      "marca": "fiat",
-      "modelo": "cronos",
-      "patente": "ABC123",
-      "uso": "rural",
-      "mejoras": [
-        "esteticas",
-        "audio"
-      ],
-      "importacion": "mejoras en mi parlante"
-    },
-    {
-      "id": "e020",
-      "nombre": "carola",
-      "apellido": "jalil",
-      "email": "carolajalil8@gmail.com",
-      "telefono": "3512531666",
-      "marca": "fiat",
-      "modelo": "cronos",
-      "patente": "ABC123",
-      "uso": "rural",
-      "mejoras": [
-        "audio"
-      ],
-      "importacion": "parlante"
-    },
-    {
-      "id": "9ee7",
-      "nombre": "carola",
-      "apellido": "jalil",
-      "email": "carolajalil8@gmail.com",
-      "telefono": "3512531666",
-      "marca": "fiat",
-      "modelo": "cronos",
-      "patente": "ABC123",
-      "uso": "rural",
-      "mejoras": [
-        "esteticas"
-      ],
-      "importacion": "paiosnaui"
+      "mejoras": ["audio"],
+      "importacion": "Parlantes nuevos para las puertas delanteras"
     }
   ]
 }

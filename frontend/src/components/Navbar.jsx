@@ -14,15 +14,11 @@ const Navbar = () => {
           <div className="logo">
             <NavLink to="/" aria-label="Ir al inicio">
               <img
-                src="imagenes/logos/logotipo 3.png"
+                src="/imagenes/logos/logotipo 3.png"
                 alt="Logotipo de PROCRAFT PARTS"
               />
             </NavLink>
           </div>
-
-          <h1 id="site-title" className="site-title sr-only">
-            PROCRAFT PARTS
-          </h1>
         </div>
 
         <nav id="nav" className="menu" role="navigation">
